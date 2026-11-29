@@ -311,10 +311,10 @@ android/scripts/deploy-device.sh               # ビルド→実機インスト�
 ## 配布方法
 
 - 配布は**APK直インストールのみ**(ビルドして自分の端末へadbで入れる)。ストア・審査・アカウントは介在しない
-- **最新の APK は Google ドライブの `マイドライブ/20-Apps/ゲットVIDEO` にも置く**(2026-11-10・人間の指定。
+- **最新の APK は共有ドライブ WorkSpace の `20-Apps/ゲットVIDEO` にも置く**(2026-11-10・人間の指定。
   フォルダ ID `1O4OYg71jRjlGLKGmZqoN-Vwn4-adeB2W`)。人が実機のドライブのアプリから開いて入れられる
   - 名前は `ゲットVIDEO-<versionName>-debug-<日付>-<コミット>.apk`。古い版は消さずに並べる(どの版を入れたか後から分かる)
-  - PC からは「Google ドライブ パソコン版」の仮想ドライブへコピーすれば上がる(WSL では `/mnt/g/マイドライブ/20-Apps/ゲットVIDEO/`)
+  - PC からは「Google ドライブ パソコン版」の仮想ドライブへコピーすれば上がる(WSL では `/mnt/h/共有ドライブ/WorkSpace/20-Apps/ゲットVIDEO/`)
   - いまは debug 版(`com.saneiclover.videovault.debug`)。このPCの debug 鍵(`~/.android/debug.keystore`)で署名しているので、
     実機の debug 版に上書きできる。別のPCでビルドした APK は鍵が違い、上書きできない
   - **このフォルダを他人と共有しない**(2026-11-10 時点で共有なし。ダウンロード系のアプリは公開対象外。下の「位置づけと公開ルール」)
