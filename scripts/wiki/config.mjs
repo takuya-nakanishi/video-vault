@@ -29,7 +29,7 @@ const SOURCE_INDEXES = ['README.md', '原本の一覧.md'];
 //   "extraTypes": ["person"],                    既定に足す type の値
 //   "sourceIndexes": ["README.md", "原本の一覧.md"],  sources/ の目録のページ(既定を置き換える)
 //   "manifest": {                                台帳(llm-wiki/raw/manifest.tsv)で原本を指すときだけ書く
-//     "dir": "/mnt/g/マイドライブ/...",            元の置き場の既定(WSL から見たパス)
+//     "dir": "/mnt/h/共有ドライブ/WorkSpace/...",   元の置き場の既定(WSL から見たパス)
 //     "dirEnv": "XXX_DRIVE_DIR",                 元の置き場を変える環境変数の名前(場所が違うマシン用)
 //     "exclude": ["(^|/)機密(/|$)"]               台帳に載せない原本。元の置き場からの相対パスに当てる正規表現
 //   }
