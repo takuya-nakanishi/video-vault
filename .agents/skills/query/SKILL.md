@@ -15,7 +15,9 @@ agent-base の雛形(`templates/skills/query/`)から写したもの。写した
 ## 工程
 
 0. **最新にする。**`git pull --rebase`(書き戻すと決まってからでは、作業ツリーが汚れていて取り込めない)。始める前の手順(worktree・ロックなど)が `AGENTS.md`「LLM Wiki」にあれば、それに従う
-1. **`llm-wiki/wiki/index.md` を読み、当たるページを決める。**全ページは読まない。用語が分からなければ用語集、どこにあるか分からなければ `grep -rn '語' llm-wiki/wiki/`
+1. **`llm-wiki/wiki/index.md` を読み、当たるページを決める。**全ページは読まない。用語が分からなければ用語集を読む
+   - index.md で当たらない・言い換えの問いのときは、`wiki-search` skill で `llm-wiki/` 一式(wiki・backlog・raw)を引く(`node <wiki-search>/scripts/wiki-search.mjs "<問い>" -k "<固有名詞・ID>"`)。他のリポジトリの知見が要るときは `-a`。
+     終了コード 3(qmd の無い端末・索引に無い)と、この 1 時間に書いたものは `grep -rn '語' llm-wiki/`
    - 確定した設計・仕様・手順を問われたら、Wiki ではなく確定した文書の置き場(`AGENTS.md`「何を貯めるか」)を読む(Wiki はそれを写さない)
    - 問いを起点に調べるときは `node scripts/wiki/open-questions.mjs <語>` で関わる問いを出す
 2. **当たるページを読む。**足りなければ、そのページの frontmatter の `sources` にある要約ページへ降りる。それでも足りなければ原本(台帳 `llm-wiki/raw/manifest.tsv` か `llm-wiki/raw/`)へ降りる
