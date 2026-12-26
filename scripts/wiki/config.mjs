@@ -15,9 +15,11 @@ export const WIKI = path.join(LLM_WIKI, 'wiki');
 export const CONFIG_FILE = path.join(LLM_WIKI, 'wiki.config.json');
 export const MANIFEST = path.join(LLM_WIKI, 'raw/manifest.tsv');
 export const rel = (p) => path.relative(REPO, p).split(path.sep).join('/');
+// 文字列として読む。Windows の Git(core.autocrlf=true)が作業ツリーを CRLF にするので、LF にそろえてから返す
+export const readText = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
 // 配る道具の名前。agent-base の templates/wiki/scripts/wiki/ にあるものと同じ
-export const TOOLS = ['config.mjs', 'lint.mjs', 'open-questions.mjs', 'raw-manifest.mjs'];
+export const TOOLS = ['config.mjs', 'links.mjs', 'lint.mjs', 'open-questions.mjs', 'raw-manifest.mjs'];
 
 // 既定の type の値(llm-wiki skill)。リポジトリで足すものは設定の extraTypes
 const TYPES = ['overview', 'concept', 'entity', 'inquiry', 'source', 'source-index', 'glossary', 'index'];
@@ -28,6 +30,10 @@ const SOURCE_INDEXES = ['README.md', '原本の一覧.md'];
 // {
 //   "extraTypes": ["person"],                    既定に足す type の値
 //   "sourceIndexes": ["README.md", "原本の一覧.md"],  sources/ の目録のページ(既定を置き換える)
+//   "sourceNames": "raw",                       要約ページの名前を、llm-wiki/raw/ に置いた原本と同じにするリポジトリだけ書く(NN- の通し番号と名前の文字の検査をしない。原本と名前が一致するかは、そのリポジトリの検査が見る)
+//   "spacesAllowed": ["entities"],               ファイル名に空白を許すディレクトリ(人名・製品名をそのまま名前にするとき)。wiki/ からのパス
+//   "foldSources": true,                         要約ページを index.md で束にまとめてよい(index に行が無くても、ほかのページから辿れればよい)
+//   "linkIgnore": ["templates/"],               リンクの名前が 1 つだけかを数えるときに外すディレクトリ(配る雛形など。リポジトリからのパスで「/」終わり。読むのは links.mjs)
 //   "manifest": {                                台帳(llm-wiki/raw/manifest.tsv)で原本を指すときだけ書く
 //     "dir": "/mnt/h/共有ドライブ/WorkSpace/...",   元の置き場の既定(WSL から見たパス)
 //     "dirEnv": "XXX_DRIVE_DIR",                 元の置き場を変える環境変数の名前(場所が違うマシン用)
@@ -48,6 +54,9 @@ function load() {
     exists: fs.existsSync(CONFIG_FILE),
     types: [...TYPES, ...(raw.extraTypes ?? [])],
     sourceIndexes: raw.sourceIndexes ?? SOURCE_INDEXES,
+    sourceNames: raw.sourceNames ?? 'numbered',
+    spacesAllowed: [raw.spacesAllowed ?? []].flat(), // 文字列 1 つで書いても配列にそろえる(文字列のままだと includes が部分一致になる)
+    foldSources: raw.foldSources === true,
     manifest: m
       ? {
           dir: (m.dirEnv && process.env[m.dirEnv]) || m.dir || '',
@@ -83,6 +92,6 @@ export function staleTools() {
     const mine = path.join(HERE, t);
     const theirs = path.join(up, t);
     if (!fs.existsSync(theirs)) return false;
-    return !fs.existsSync(mine) || fs.readFileSync(mine, 'utf8') !== fs.readFileSync(theirs, 'utf8');
+    return !fs.existsSync(mine) || readText(mine) !== readText(theirs);
   });
 }

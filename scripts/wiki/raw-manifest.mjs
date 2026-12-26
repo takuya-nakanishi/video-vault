@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, MANIFEST, rel } from './config.mjs';
+import { config, MANIFEST, rel, readText } from './config.mjs';
 
 const HEADER = ['path', 'bytes', 'modified', 'source'];
 // 元の置き場。台帳を使わない(設定に manifest が無い)リポジトリでは空
@@ -29,7 +29,7 @@ export function readManifest(file = MANIFEST) {
   if (!fs.existsSync(file)) return [];
   // コメント行はタブを含まない「#」始まりの行。元の置き場に「# OLD」のようなフォルダがあるので、path が「#」で始まる行は残す
   const isComment = (l) => l.startsWith('#') && !l.includes('\t');
-  const lines = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l && !isComment(l));
+  const lines = readText(file).split('\n').filter((l) => l && !isComment(l));
   if (!lines.length) return [];
   const [head, ...rows] = lines;
   const cols = head.split('\t');

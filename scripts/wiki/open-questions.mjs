@@ -12,7 +12,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO, WIKI } from './config.mjs';
+import { REPO, WIKI, readText } from './config.mjs';
+import { linkTable } from './links.mjs';
 
 const QUESTIONS = path.join(REPO, 'llm-wiki/backlog/QUESTIONS.md');
 const QDIR = path.join(REPO, 'llm-wiki/backlog/questions');
@@ -22,7 +23,7 @@ const NOTE =
 
 // 項目のファイルの frontmatter から「ページ」を読む(「a, b」・クォート・「  - 値」のリストのどれでも)
 function framePages(file) {
-  const m = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const m = readText(file).match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!m) return [];
   const lines = m[1].split(/\r?\n/);
   const unq = (v) => (/^".*"$/.test(v) ? JSON.parse(v) : /^'.*'$/.test(v) ? v.slice(1, -1) : v);
@@ -49,7 +50,7 @@ export function readQuestions(file = QUESTIONS) {
   const out = [];
   let section = '';
   let cur = null;
-  for (const l of fs.readFileSync(file, 'utf8').split('\n')) {
+  for (const l of readText(file).split('\n')) {
     const h = l.match(/^## (.*)/);
     if (h) {
       section = h[1].trim();
@@ -81,11 +82,12 @@ function splitSection(text) {
   return { head: text.slice(0, i).replace(/\n+$/, '\n'), tail: m ? rest.slice(m.index) : '' };
 }
 
-// リンクは [[llm-wiki からのパス]](拡張子 .md は書かない。表示名はファイル名と違うときだけ付ける)
-const llmWikiPath = (abs) => path.relative(path.join(REPO, 'llm-wiki'), abs).split(path.sep).join('/').replace(/\.md$/, '');
+// リンクの書き方は links.mjs が決める(表示名はファイル名と違うときだけ付ける)
+let table;
+const linkTo = (abs) => (table ??= linkTable(REPO)).canonical(path.relative(REPO, abs).split(path.sep).join('/'));
 function render(pageAbs, qs) {
-  const link = `[[${llmWikiPath(QUESTIONS)}|llm-wiki/backlog/QUESTIONS.md]]`;
-  const id = (q) => (q.file ? `[[${llmWikiPath(q.file)}]]` : q.id); // 表示名は ID と同じなので付けない
+  const link = `[[${linkTo(QUESTIONS)}|llm-wiki/backlog/QUESTIONS.md]]`;
+  const id = (q) => (q.file ? `[[${linkTo(q.file)}]]` : q.id); // 表示名は ID と同じなので付けない
   const items = qs.map((q) => `- **${id(q)}** ${q.title}${q.hold ? '(保留)' : ''}`);
   return `\n${HEADING}\n\n${NOTE.replace('{link}', link)}\n\n${items.join('\n')}\n`;
 }
@@ -108,7 +110,7 @@ export function plan() {
   }
   const result = new Map();
   for (const abs of walk(WIKI)) {
-    const now = fs.readFileSync(abs, 'utf8');
+    const now = readText(abs);
     const { head, tail } = splitSection(now);
     const section = byPage.has(abs) ? render(abs, byPage.get(abs)) : '';
     const want = head + section + (tail ? `\n${tail}` : '');
